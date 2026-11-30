@@ -60,20 +60,36 @@ def inventory_page(page_context):
 # -------------------------------------------------------------
 # CÁC FIXTURES TÁI SỬ DỤNG PHIÊN ĐĂNG NHẬP (state.json)
 # -------------------------------------------------------------
+@pytest.fixture(scope="session")
+def auth_state(browser: Browser, test_data):
+    """Đảm bảo data/state.json tồn tại; nếu chưa có thì đăng nhập 1 lần để tạo.
+
+    Nhờ vậy test dùng session đăng nhập không phụ thuộc thứ tự chạy test_setup.py
+    (state.json bị .gitignore nên trên CI file này chưa tồn tại).
+    """
+    if not STATE_FILE.exists():
+        user = test_data["valid_user"]
+        context = browser.new_context()
+        page = context.new_page()
+        page.goto("https://www.saucedemo.com/")
+        LoginPage(page).login(user["username"], user["password"])
+        page.wait_for_url("**/inventory.html")
+        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        context.storage_state(path=str(STATE_FILE))
+        context.close()
+    return STATE_FILE
+
+
 @pytest.fixture
-def logged_in_context(browser: Browser, playwright: Playwright):
+def logged_in_context(browser: Browser, playwright: Playwright, auth_state):
     """Khởi tạo context nạp sẵn session đăng nhập từ data/state.json."""
     iphone_config = playwright.devices["iPhone 14 Pro Max"]
-    storage_state_path = str(STATE_FILE) if STATE_FILE.exists() else None
 
-    context_kwargs = {
+    context = browser.new_context(
         **iphone_config,
-        "color_scheme": "dark"
-    }
-    if storage_state_path:
-        context_kwargs["storage_state"] = storage_state_path
-
-    context = browser.new_context(**context_kwargs)
+        color_scheme="dark",
+        storage_state=str(auth_state),
+    )
     yield context
     context.close()
 

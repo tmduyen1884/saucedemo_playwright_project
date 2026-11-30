@@ -10,7 +10,7 @@ A Python test automation project built with **Playwright** and **Pytest**. It co
 - `allure-pytest` for reporting
 - GitHub Actions for CI
 
-Pinned versions are listed in `requirements.txt`. It also lists `pytest-xdist`, `pytest-rerunfailures`, `pytest-html`, `pytest-base-url` and `python-dotenv`, but the current code does not use them.
+All dependencies are pinned in `requirements.txt`. CI runs on Python 3.11.
 
 ## What Is Covered
 
@@ -20,13 +20,14 @@ Pinned versions are listed in `requirements.txt`. It also lists `pytest-xdist`, 
 | `tests/test_api.py` | REST API tests (GET / POST / PUT / DELETE) against `jsonplaceholder.typicode.com` using Playwright `APIRequestContext` |
 | `tests/test_mock_network.py` | Blocks image requests with `page.route()` and checks the inventory page still renders 6 products |
 | `tests/test_complex_ui.py` | New tab/popup, JS alert/confirm/prompt dialogs, file upload and download, iframe (uses `the-internet.herokuapp.com`) |
+| `tests/test_inventory_session.py` | Opens the inventory page directly with a saved session (no login step) and checks title and 6 products |
 | `tests/test_setup.py` | Logs in once and saves the session to `data/state.json` (storage state) |
 
 Other details:
 
 - UI login tests run on an emulated **iPhone 14 Pro Max** in **dark mode** (see `page_context` in `conftest.py`).
 - Page Objects use `@allure.step` so each action appears as a step in the report.
-- Reusable logged-in fixtures (`logged_in_context`, `logged_in_page`, `logged_in_inventory_page`) load `data/state.json`. No test uses them yet.
+- Reusable logged-in fixtures (`logged_in_context`, `logged_in_page`, `logged_in_inventory_page`) load `data/state.json`. The session-scoped `auth_state` fixture creates that file by logging in once if it does not exist, so these tests do not depend on `test_setup.py` running first. `data/state.json` is git-ignored (it holds session data), so it does not exist on a fresh clone or in CI until it is generated.
 
 ## Project Structure
 
@@ -45,9 +46,20 @@ Other details:
 │   ├── test_api.py
 │   ├── test_mock_network.py
 │   ├── test_complex_ui.py
+│   ├── test_inventory_session.py
 │   └── test_setup.py
 └── requirements.txt
 ```
+
+## Design Decisions
+
+- **Page Object Model with a `BasePage`.** Pages inherit common actions (click, fill, get_text, wait) so test files contain only intent and assertions, and locators live in one place per page.
+- **Stable locators.** Page Objects prefer `data-test` attributes (for example `[data-test='username']`) over CSS classes or text.
+- **Data-driven negative tests.** Invalid-login cases (wrong password, wrong username, empty fields) live in `data/test_data.json` and feed `pytest.mark.parametrize`. Adding a case needs no code change.
+- **Session reuse via storage state.** Logging in through the UI is done once and saved; later tests start already authenticated, which skips repeated login steps.
+- **Fixtures built on `pytest-playwright`'s `browser` and `playwright`.** The code comment in `conftest.py` says this avoids an asyncio loop conflict on GitHub Actions.
+- **Mobile + dark mode context.** Login-related UI tests run on an emulated iPhone 14 Pro Max with `color_scheme="dark"`, so they exercise the responsive layout instead of only the desktop one.
+- **Mixed UI / API / network layers.** UI flows, REST calls and request interception are kept in separate test files.
 
 ## Setup
 
@@ -93,8 +105,7 @@ pytest tests/ --alluredir=allure-results
 allure serve allure-results
 ```
 
-<!-- TODO: Add a screenshot of the Allure report, e.g. docs/allure-overview.png -->
-<!-- ![Allure report overview](docs/allure-overview.png) -->
+![Allure report overview](docs/allure-overview.png)
 
 ## CI/CD (GitHub Actions)
 
