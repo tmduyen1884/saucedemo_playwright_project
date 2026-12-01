@@ -1,7 +1,7 @@
 import allure
 
 
-@allure.title("Kiểm thử Mocking: Đánh chặn mạng, không cho tải hình ảnh")
+@allure.title("Network mocking: abort request ảnh, verify trang Inventory vẫn render đủ sản phẩm (Block image requests)")
 def test_block_images_mocking(login_page, inventory_page):
 
     # 1. KÍCH HOẠT MOCKING: Lắng nghe toàn bộ request mạng

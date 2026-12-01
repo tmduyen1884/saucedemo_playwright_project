@@ -1,8 +1,10 @@
 from pathlib import Path
+import allure
 
 # Xác định đường dẫn tuyệt đối đến thư mục data
 DATA_PATH = Path(__file__).parent.parent / "data" / "state.json"
 
+@allure.title("Setup: Login một lần và lưu storage state vào data/state.json (Save storage state)")
 def test_save_login_state(login_page):
     """Đăng nhập 1 lần duy nhất để lưu lại trạng thái (Cookies/Session)"""
     

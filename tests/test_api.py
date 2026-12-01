@@ -26,7 +26,7 @@ def api_client(playwright: Playwright) -> APIRequestContext:
 class TestAPIAutomation:
     """Bộ kiểm thử RESTful API bằng Playwright APIRequestContext."""
 
-    @allure.title("API 1: [GET] Lấy chi tiết bài viết và kiểm tra dữ liệu")
+    @allure.title("API 1: [GET] Lấy chi tiết post, verify status code và response body (Get post detail)")
     def test_get_post_detail(self, api_client: APIRequestContext):
         # 1. Gửi request GET tới /posts/1
         response = api_client.get("/posts/1")
@@ -44,7 +44,7 @@ class TestAPIAutomation:
         assert len(data["title"]) > 0
         assert "sunt aut facere" in data["title"]
 
-    @allure.title("API 2: [POST] Tạo một bài viết mới (Create Post)")
+    @allure.title("API 2: [POST] Tạo mới post, verify status 201 và response body (Create post)")
     def test_create_new_post(self, api_client: APIRequestContext):
         # Dữ liệu payload cần gửi lên server
         payload = {
@@ -66,7 +66,7 @@ class TestAPIAutomation:
         assert created_data["userId"] == payload["userId"]
         assert "id" in created_data  # Server phải tự sinh ra trường ID mới
 
-    @allure.title("API 3: [PUT] Cập nhật thông tin bài viết (Update Post)")
+    @allure.title("API 3: [PUT] Cập nhật post, verify response body (Update post)")
     def test_update_post(self, api_client: APIRequestContext):
         update_payload = {
             "id": 1,
@@ -82,7 +82,7 @@ class TestAPIAutomation:
         result = response.json()
         assert result["title"] == update_payload["title"]
 
-    @allure.title("API 4: [DELETE] Xóa một bài viết (Delete Post)")
+    @allure.title("API 4: [DELETE] Xóa post, verify status 200 (Delete post)")
     def test_delete_post(self, api_client: APIRequestContext):
         # 1. Gửi request DELETE tới bài viết số 1
         response = api_client.delete("/posts/1")

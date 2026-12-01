@@ -1,7 +1,7 @@
 import allure
 
 
-@allure.title("Dùng lại session đã lưu: vào thẳng trang Inventory, không cần đăng nhập")
+@allure.title("TC05: Session reuse từ storage state, vào thẳng trang Inventory, bỏ qua bước login (Reuse saved session)")
 def test_inventory_with_saved_session(logged_in_inventory_page):
     """TC05: Nạp storage state (data/state.json) và kiểm tra trang sản phẩm."""
     page = logged_in_inventory_page

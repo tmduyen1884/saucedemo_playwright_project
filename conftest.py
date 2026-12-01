@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
 import pytest
 from playwright.sync_api import Page, Browser, Playwright
@@ -60,14 +61,29 @@ def inventory_page(page_context):
 # -------------------------------------------------------------
 # CÁC FIXTURES TÁI SỬ DỤNG PHIÊN ĐĂNG NHẬP (state.json)
 # -------------------------------------------------------------
+def _state_is_stale(min_remaining_seconds: int = 300) -> bool:
+    """True nếu state.json chưa có, không đọc được, hoặc có cookie sắp/đã hết hạn."""
+    if not STATE_FILE.exists():
+        return True
+    try:
+        cookies = json.loads(STATE_FILE.read_text(encoding="utf-8")).get("cookies", [])
+    except (OSError, ValueError):
+        return True
+    if not cookies:
+        return True
+    now = time.time()
+    # expires == -1 là session cookie (không có hạn cụ thể)
+    return any(0 < c.get("expires", -1) < now + min_remaining_seconds for c in cookies)
+
+
 @pytest.fixture(scope="session")
 def auth_state(browser: Browser, test_data):
-    """Đảm bảo data/state.json tồn tại; nếu chưa có thì đăng nhập 1 lần để tạo.
+    """Đảm bảo data/state.json còn hiệu lực; thiếu hoặc cookie hết hạn thì đăng nhập 1 lần để tạo lại.
 
     Nhờ vậy test dùng session đăng nhập không phụ thuộc thứ tự chạy test_setup.py
     (state.json bị .gitignore nên trên CI file này chưa tồn tại).
     """
-    if not STATE_FILE.exists():
+    if _state_is_stale():
         user = test_data["valid_user"]
         context = browser.new_context()
         page = context.new_page()

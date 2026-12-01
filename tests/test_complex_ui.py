@@ -11,7 +11,7 @@ TEMP_DIR = Path(__file__).parent.parent / "data"
 # ==============================================================================
 # KỸ NĂNG 1: XỬ LÝ MỞ TAB MỚI / CỬA SỔ POPUP (expect_popup)
 # ==============================================================================
-@allure.title("UI Phức tạp 1: Mở Tab mới (Popup) và chuyển ngữ cảnh")
+@allure.title("UI nâng cao 1: Xử lý popup / tab mới, switch context (Handle new tab popup)")
 def test_open_new_tab(page: Page):
     """
     Kịch bản: Mở trang có liên kết mở tab mới (target='_blank').
@@ -41,7 +41,7 @@ def test_open_new_tab(page: Page):
 # Lưu ý: Mặc định Playwright tự động dismiss alert. Muốn accept hoặc đọc chữ
 # ta phải đăng ký Event Listener 'page.on("dialog")' TRƯỚC KHI bấm nút.
 # ==============================================================================
-@allure.title("UI Phức tạp 2: Bắt và tương tác với JavaScript Alert Dialog")
+@allure.title("UI nâng cao 2: Handle JS dialog confirm và prompt (JavaScript dialogs)")
 def test_javascript_alerts(page: Page):
     page.goto("https://the-internet.herokuapp.com/javascript_alerts")
 
@@ -71,7 +71,7 @@ def test_javascript_alerts(page: Page):
 # KỸ NĂNG 3: XỬ LÝ UPLOAD VÀ DOWNLOAD FILE
 # Tuyệt chiêu: Không cần phụ thuộc vào hộp thoại Open File của hệ điều hành Windows!
 # ==============================================================================
-@allure.title("UI Phức tạp 3: Tải file lên (Upload) và Tải file về (Download)")
+@allure.title("UI nâng cao 3: Upload và download file (File upload / download)")
 def test_upload_and_download(page: Page):
     # --- PHẦN 1: UPLOAD FILE ---
     page.goto("https://the-internet.herokuapp.com/upload")
@@ -117,7 +117,7 @@ def test_upload_and_download(page: Page):
 # KỸ NĂNG 4: XỬ LÝ IFRAME (Khung nhúng)
 # Tuyệt chiêu: Dùng page.frame_locator() để "xuyên thủng" Iframe
 # ==============================================================================
-@allure.title("UI Phức tạp 4: Thao tác bên trong khung Iframe")
+@allure.title("UI nâng cao 4: Thao tác bên trong iframe (Interact with iframe)")
 def test_iframe_interaction(page: Page):
     page.goto("https://the-internet.herokuapp.com/iframe")
 
